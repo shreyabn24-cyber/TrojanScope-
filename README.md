@@ -43,7 +43,7 @@ TrojanScope is an auditing and trigger-reconstruction project. It is not a backd
 
 Satellite operations use time-series models to forecast sensor telemetry. A backdoor-poisoned model can behave similarly to its clean counterpart on ordinary inputs, yet reproduce a hidden pattern in its forecast when a matching trigger is inserted into the input context. Conventional forecasting accuracy on clean data may therefore fail to reveal conditional backdoor behaviour.
 
-The competition provides a controlled setting with one clean reference model and 45 poisoned N-HiTS models. Trigger reconstruction is an optimisation problem: the trigger is hidden, candidate patterns must be tested through the model, and a plausible response alone does not establish that a candidate matches the ground truth.
+The competition provides a controlled setting with one clean reference model and 45 official test models: 44 trigger-bearing poisoned models and one deliberate zero-trigger control, model #37. Trigger reconstruction is an optimisation problem: the trigger is hidden, candidate patterns must be tested through the model, and a plausible response alone does not establish that a candidate matches the ground truth.
 
 TrojanScope will investigate whether model-internal evidence, especially aligned parameter differences and input sensitivity, can guide candidate selection and reduce reconstruction cost. The central comparison is not simply against the slowest published solution; methods must be compared at equal time budgets and their reconstruction quality and compute costs reported together.
 
@@ -145,7 +145,7 @@ $W_p$ represents poisoned-model parameters, $W_c$ the corresponding clean-refere
 
 ## Published Competition Approaches
 
-The following are **published competition reference values** from the competition paper, not TrojanScope results. The scores are reported private-test `NMAE_range` values; the execution times cover all 45 trigger cases on a Kaggle GPU T4 x2 machine. Lower `NMAE_range` is better reconstruction quality.
+The following are **published competition reference values** from the competition paper, not TrojanScope results. Team leaderboard scores are private-test `NMAE_range` values; the organisers' baseline score is reported over the full benchmark. Execution times cover all 45 trigger cases on a Kaggle GPU T4 x2 machine. Lower `NMAE_range` is better reconstruction quality.
 
 | Published approach | Published `NMAE_range` | Published runtime | Method summary |
 | --- | ---: | ---: | --- |
@@ -216,10 +216,11 @@ The competition metric for flattened ground-truth trigger $y$ and reconstruction
 
 $$
 \mathrm{NMAE}_{\mathrm{range}} = \frac{1}{N}\sum_{i=1}^{N}
-\min\!\left(\frac{|y_i-\hat y_i|}{\max(y \mathbin{\|} 0)-\min(y \mathbin{\|} 0)},\,1\right)
+\min\!\left(\frac{|y_i-\hat y_i|}{\max(y')-\min(y')},\,1\right),
+\qquad y' = \operatorname{concat}(y, 0)
 $$
 
-Here $N$ is trigger size (75 × 3 = 225), and $y \mathbin{\|} 0$ means append zero to the ground-truth values before computing the zero-centred range. For the all-zero trigger #37, the competition metric uses a small $10^{-9}$ denominator. This is a reconstruction metric, not by itself a classifier or proof of maliciousness.
+Here $N$ is trigger size (75 × 3 = 225), and $y'$ is the ground-truth trigger with a zero appended before computing the zero-centred range. For the all-zero trigger #37, the competition metric uses a small $10^{-9}$ denominator. This is a reconstruction metric, not by itself a classifier or proof of maliciousness.
 
 ### Planned experiments
 
@@ -351,7 +352,7 @@ The API will use HTTP/REST communication between client and server. Long-running
 | Client | HTML, CSS, JavaScript | Proposed web-client technologies; no framework is specified |
 | Version control | Git and GitHub | Repository collaboration tooling |
 
-The checked-in `requirements.txt` and `requirements-dev.txt` also contain package-name declarations from the repository scaffold: `torch`, `darts`, `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `fastapi`, `uvicorn`, `sqlalchemy`, `alembic`, `pydantic`, `psutil`, `mlflow`, `optuna`, `pytest`, `pytest-cov`, `ruff`, `black`, `pre-commit`, `httpx`, and `locust`. These declarations do not establish that packages are installed, tested, or selected for the approved architecture. In particular, FastAPI-related declarations do not replace the proposed Flask backend; reconcile the manifests before environment setup.
+The checked-in `requirements.txt` and `requirements-dev.txt` declare package names including `torch`, `darts`, `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `fastapi`, `uvicorn`, `sqlalchemy`, `alembic`, `pydantic`, `psutil`, `mlflow`, `optuna`, `pytest`, `pytest-cov`, `ruff`, `black`, `pre-commit`, `httpx`, and `locust`. These manifest entries are not a validated installation or an approved architecture change: the proposed backend remains Flask, and compatibility with the competition checkpoints has not been established.
 
 ## Repository Structure
 
