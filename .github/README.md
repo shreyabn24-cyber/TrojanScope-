@@ -855,14 +855,6 @@ The project acknowledges the European Space Agency (ESA), KP Labs, and Warsaw Un
 TODO: licence to be selected.
 **TODO:** the project licence has not been selected. The repository's `LICENSE` file is intentionally a placeholder. Do not assume that licenses for the code, dataset, competition checkpoints, or third-party resources are interchangeable.
 
-## Acknowledgements
-### Citation
-
-The project acknowledges ESA, KP Labs, and Warsaw University of Technology. The ESA-ADB data is described as CC BY 3.0 IGO per the competition paper; confirm applicable terms before use or redistribution.
-**TODO:** add a preferred project citation after the authors, institution, year, and project/publication status have been confirmed. Do not cite this README as a peer-reviewed result or imply experimental validation that has not occurred.
-
-## Naming note
-### Documentation source note
 
 Another work titled "TrojanScope" exists: a withdrawn ICLR 2026 submission on OpenReview that was not peer-reviewed. The project name may change.
 This README is the all-in-one project overview. Directory-level README files, where present, are brief placement notes and do not replace this document. Proposal-specific placeholders are intentionally visible because the referenced 22-page proposal was not available when this version was prepared; replace them only after checking the source document.
