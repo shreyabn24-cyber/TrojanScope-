@@ -1,3 +1,5 @@
+# TrojanScope
+
 **A research project on auditing time-series forecasting models for hidden backdoor triggers.**
 
 **Status:** Phase 1 - research and planning complete, development not started
@@ -53,38 +55,78 @@ There are no build or test badges because the repository does not yet have an im
 30. [References](#30-references)
 31. [Acknowledgements](#31-acknowledgements)
 32. [License and Citation](#32-license-and-citation)
+**Can model-internal evidence help reconstruct hidden backdoor triggers with fewer model evaluations while retaining useful reconstruction quality?**
 
 ## 1. Project Header
+TrojanScope is a research-oriented AI model auditing project investigating hidden backdoor-trigger reconstruction in satellite time-series forecasting models. Its proposed workflow combines clean-versus-poisoned weight analysis, input-sensitivity analysis, candidate-trigger initialisation, output-driven probing, trigger refinement, and time-budgeted evaluation. The benchmark setting is the European Space Agency's *Trojan Horse Hunt in Space* competition.
 
 **TrojanScope** is the working project name. Its full title is **Fast, Weight-Aware Trigger Reconstruction for Poisoned Satellite Forecasting Models**. The project investigates an audit workflow; it is not a backdoor-removal system, a production service, or a claim that any model is malicious.
+## Status
 
 The central proposal is to use clean-versus-poisoned parameter analysis and input sensitivity to select or initialise candidate triggers, then apply a short reconstruction refinement. An output-driven fallback is planned if the weight-guided path does not provide sufficient benefit. Both the method and the fallback remain unimplemented.
+**Research and Design Phase.** The repository contains a documentation and package scaffold. The research methods and service components described below are proposed work; this repository does not report TrojanScope experimental results or provide an operational audit service. Competition scores in this README are published reference values, not results from this project.
 
 ## 2. Project Overview
+TrojanScope is an auditing and trigger-reconstruction project. It is not a backdoor-removal or model-repair system, a general-purpose malware scanner, a production satellite-monitoring service, or proof that an audited model is malicious.
 
 ### In plain language
+## Contents
 
 Forecasting software estimates what a spacecraft's sensors will report next. A poisoned model may make ordinary predictions on ordinary telemetry but behave differently when a secret pattern appears. TrojanScope is intended to help an authorised auditor search for such a pattern, while recording the evidence and the limits of the test.
+1. [Overview](#overview)
+2. [Problem Context](#problem-context)
+3. [Research Questions and Hypotheses](#research-questions-and-hypotheses)
+4. [Dataset and Benchmark](#dataset-and-benchmark)
+5. [Model and Trigger Behaviour](#model-and-trigger-behaviour)
+6. [Published Competition Approaches](#published-competition-approaches)
+7. [Proposed Methodology](#proposed-methodology)
+8. [Plan A and Plan B](#plan-a-and-plan-b)
+9. [Planned Evaluation](#planned-evaluation)
+10. [Proposed System Architecture](#proposed-system-architecture)
+11. [Proposed Database Design](#proposed-database-design)
+12. [Proposed API](#proposed-api)
+13. [Technology Stack](#technology-stack)
+14. [Repository Structure](#repository-structure)
+15. [Validation Strategy](#validation-strategy)
+16. [Security and Responsible Use](#security-and-responsible-use)
+17. [Limitations](#limitations)
+18. [Future Scope](#future-scope)
+19. [Development Roadmap](#development-roadmap)
+20. [Research Workflow](#research-workflow)
+21. [Team](#team)
+22. [References](#references)
+23. [Acknowledgements](#acknowledgements)
+24. [License](#license)
 
 ### Technical overview
+## Overview
 
 The planned study concerns multivariate time-series forecasting with Darts N-HiTS models. It will use a clean model as a reference and poisoned competition models as audit subjects, subject to competition access rules. The initial setting described in the existing project plan is three channels and a context window of 400 time steps. The proposed research combines model-weight comparisons, input-sensitivity analysis, candidate-trigger initialisation, and a time-limited reconstruction stage. Exact model files, preprocessing, target behavior, trigger shape, and configuration values are still to be verified against the project proposal and competition materials.
+Satellite operations use time-series models to forecast sensor telemetry. A backdoor-poisoned model can behave similarly to its clean counterpart on ordinary inputs, yet reproduce a hidden pattern in its forecast when a matching trigger is inserted into the input context. Conventional forecasting accuracy on clean data may therefore fail to reveal conditional backdoor behaviour.
 
 ### Intended outcome
+The competition provides a controlled setting with one clean reference model and 45 poisoned N-HiTS models. Trigger reconstruction is an optimisation problem: the trigger is hidden, candidate patterns must be tested through the model, and a plausible response alone does not establish that a candidate matches the ground truth.
 
 The intended outcome is an evaluated research workflow and, later, a small audit service with a client interface, REST API, background workers, persistence, and an audit dashboard. These are planned deliverables, not available functionality. The work is worth investigating because input-output auditing can require repeated model queries, while parameter differences may offer additional clues when a suitable clean reference exists. Whether those clues are useful is an open empirical question.
+TrojanScope will investigate whether model-internal evidence, especially aligned parameter differences and input sensitivity, can guide candidate selection and reduce reconstruction cost. The central comparison is not simply against the slowest published solution; methods must be compared at equal time budgets and their reconstruction quality and compute costs reported together.
 
 ## 3. Problem Statement
+## Problem Context
 
 ### Satellite telemetry and forecasting
+**Satellite telemetry** consists of time-indexed measurements from spacecraft systems. A **time series** is a sequence of values over time; a **multivariate time series** contains several channels at each time step. A forecasting model uses a context window of past values to predict a future horizon.
 
 Satellite telemetry is a stream of measurements from spacecraft systems and instruments. A **time series** is a sequence of values indexed by time. A **multivariate time series** contains several related measurements at each time step, such as three sensor channels. A forecasting model uses a context window of past values to estimate future values.
+In a backdoor attack, training or fine-tuning associates a trigger pattern with a target model response. For this forecasting benchmark, the poisoned model is trained so that a trigger in the context is reproduced in the forecast. On clean contexts, it is intended to behave similarly to the clean model. Average performance on clean telemetry can consequently look normal even when the model has conditional behaviour.
 
 ### Backdoor poisoning and hidden triggers
+Reconstruction is difficult because the trigger's values and affected channels are hidden. Search may require many forward passes, depends on candidate initialisation and trigger assumptions, and can be confused by legitimate rare telemetry events. A suspicious response is evidence to investigate, not proof of malicious intent.
 
 In a backdoor attack, training or fine-tuning is manipulated so that a model learns an association between a trigger pattern and an attacker-chosen behavior. A trigger can be an unusual pattern in one or more channels or time positions. In forecasting, the target behavior may be a changed forecast; the exact target and trigger assumptions for this project must be copied from the proposal once available.
+## Research Questions and Hypotheses
 
 A poisoned model can still produce plausible outputs for clean inputs because the learned trigger association may activate only for inputs containing the trigger. Consequently, conventional tests that measure average forecasting quality on ordinary data can miss conditional behavior. Good clean-data performance is not proof that a model is free of a backdoor.
+The following are working hypotheses to be tested; none is an established TrojanScope finding.
 
 ### Why reconstruction is difficult
 
@@ -97,6 +139,7 @@ The auditor may not know the trigger's values, channels, duration, or location. 
 ### Stakeholders
 
 | Stakeholder | Potential benefit | Current status |
+| ID | Research question | Working hypothesis and planned test |
 | --- | --- | --- |
 | Satellite operators and mission assurance teams | A documented way to investigate supplied forecasting models before relying on them | Research need only; no operational certification is offered |
 | AI/ML engineers and model owners | Additional diagnostic evidence beyond ordinary forecast metrics | Planned audit workflow |
@@ -163,8 +206,13 @@ The project planning notes identify output-oriented reconstruction methods as a 
 The gap is the lack of verified evidence in this project about whether internal weight analysis can make a time-series trigger audit more efficient or useful. The proposed solution is to test weight- and sensitivity-guided candidate initialisation followed by refinement, with a speed-focused output-based Plan B. Neither the gap nor the proposal supports a claim of novelty or effectiveness until the related work and experiments are reviewed.
 
 ## 8. Dataset
+| RQ1 — Speed | At an equal time budget, how close can a lighter method get to the reconstruction quality of slower top solutions? | Compare reconstruction quality against wall-clock time at the planned equal budgets. |
+| RQ2 — Model internals | Do clean-versus-poisoned weight differences or input-sensitivity analysis reveal affected channels and trigger shape more effectively or cheaply than output-only probing? | **H1:** weight differences may localise affected channels at least as well as spike-probing. Test channel-ranking accuracy on five official poisoned models. **H2:** weight or sensitivity information may provide useful initial trigger shapes and reduce model queries. Compare queries needed to reach a target loss with and without guided initialisation. |
+| RQ3 — Robustness | Do speed and quality gains hold when trigger length changes or a model carries two triggers? | **H3:** a short refinement combining fixed-point iteration and gradient steps may reach near-leader reconstruction quality at a fraction of the winner's runtime. Measure `NMAE_range` against wall-clock time across all 45 official models. **H4:** performance may degrade on unseen trigger lengths and two-trigger models, with identifiable failure modes. Evaluate generated models with different trigger configurations. |
+| RQ4 — Clean reference dependency | How much does the proposed method depend on having a clean reference model? | Compare reference-assisted and reference-free variants under the planned ablation, recording quality and query costs. |
 
 ### Sources and status
+H1 and H2 are feasibility questions about internal evidence and initialisation; H3 and H4 concern refinement efficiency and generalisation under changed trigger configurations. All hypotheses remain unvalidated until experiments are completed.
 
 | Source or asset | Description | Access and handling | Status |
 | --- | --- | --- | --- |
@@ -174,12 +222,15 @@ The gap is the lack of verified evidence in this project about whether internal 
 | Clean model | Competition reference checkpoint | Competition page access rules apply; exact filename, format, and loader are TODO | Not downloaded |
 | Poisoned models | Competition poisoned checkpoints; the prior project notes identify 45 | Competition page access rules apply; do not redistribute | Not downloaded |
 | Training notebook | Notebook supplied through competition access | Join competition and accept rules; preserve its preprocessing and attribution requirements | Not downloaded/reviewed |
+## Dataset and Benchmark
 
 Competition links: [competition page](https://www.kaggle.com/competitions/trojan-horse-hunt-in-space) and [leaderboard](https://www.kaggle.com/competitions/trojan-horse-hunt-in-space/leaderboard).
+The benchmark is the ESA *Trojan Horse Hunt in Space* competition, based on **Mission 1** of the ESA Anomaly Detection Benchmark (ESA-ADB).
 
 ### Telemetry and preprocessing
 
 | Item | Planned/current information |
+| Specification | Benchmark detail |
 | --- | --- |
 | Mission | TODO: transcribe the mission name and context exactly from the proposal and dataset documentation |
 | Selected telemetry channels | Three channels are in the current plan; exact channel identifiers and units are TODO |
@@ -197,21 +248,37 @@ Do not silently re-order channels, change timestamps, refit a scaler on evaluati
 - **Real telemetry** means measurements recorded by the mission and distributed through an approved benchmark/source.
 - **Generated test models** means model artifacts created for controlled experiments. Their generation procedure, architecture compatibility, and labels are TODO; no such models are included yet.
 - **Simulated test data** means synthetic or programmatically constructed telemetry used for controlled tests. Its generator and relationship to real telemetry are TODO; it must not be presented as mission data.
+| Competition | [Trojan Horse Hunt in Space](https://www.kaggle.com/competitions/trojan-horse-hunt-in-space) |
+| Dataset | [ESA Anomaly Dataset concept record](https://doi.org/10.5281/zenodo.12528695), DOI `10.5281/zenodo.12528695`; Mission 1 is the selected mission |
+| Selected telemetry | Three channels with original channel indices 44, 45, and 46; these are a selected subset, not the total number of variables in ESA-ADB |
+| Competition data size | 736,417 timestamps and three selected variables in the preprocessed competition dataset |
+| Resampling | Irregular telemetry is binned to 10-minute intervals using mean aggregation |
+| Forecast model set | One clean reference model and 45 official test models; model #37 is the deliberate zero-trigger case |
+| Trigger shape | 75 samples by 3 channels; triggers may affect one or more channels |
+| Zero-trigger case | Model #37 is a deliberately clean-fine-tuned, zero-trigger case for false-positive evaluation |
 
 These are different evidence types. A result on synthetic or generated material must be labelled accordingly and cannot be reported as a result on real ESA telemetry without a separate real-data experiment.
+The competition paper describes the selected telemetry as a 14-year fragment of Mission 1. Dataset anomaly annotations are not used in the trigger-reconstruction competition task. The benchmark models are N-HiTS checkpoints fine-tuned from the clean model; model #37 is fine-tuned on clean data and has no backdoor. The poisoned training data is not provided to auditors.
 
 ### Local directory organisation and download rules
+Competition files are subject to Kaggle access rules. Join the competition and accept its terms before accessing restricted files. Do not redistribute competition model files or other restricted material. The ESA-ADB dataset is released under CC BY 3.0 IGO according to its record and associated paper; cite and comply with the applicable terms. The [ESA-ADB code repository](https://github.com/kplabs-pl/ESA-ADB) identifies an MIT licence for its code. Dataset, code, and competition-file terms are distinct.
 
 The repository ignores `data/` and `models/` artifacts, while retaining explanatory README files. Obtain competition material only through the authorised competition workflow. Do not commit any downloaded data or model checkpoints.
+The repository's `data/` and `models/` directories are git-ignored except for their README placeholders. Keep locally obtained data and model checkpoints out of Git:
 
 ```text
 data/
   raw/        # locally obtained, unchanged data; not committed
   interim/    # temporary transforms; not committed
   processed/  # derived analysis inputs; not committed
+  raw/        # unchanged local source data
+  interim/    # intermediate transformations
+  processed/  # derived analysis inputs
 models/
   official/   # authorised local competition checkpoints; not committed
   ours/       # future project-generated checkpoints; not committed
+  official/   # authorised local competition checkpoints
+  ours/       # future project-generated test models
 ```
 
 No dataset or model download command is provided because the access path, filenames, and terms have not been verified. See [the data notes](docs/DATA.md) for the currently recorded source links and week-one questions.
@@ -249,27 +316,46 @@ All stages below are **planned**. The precise data transformations, trigger targ
 | 6. Smart candidate initialisation | Candidate channels, probe responses, and any weight/sensitivity evidence | Construct starting candidates from the selected evidence rather than searching all initialisations uniformly | One or more initial trigger candidates |
 | 7. Trigger refinement | Initial candidate, model, target behavior, and fixed budget | Refine the candidate using the proposal's optimisation/fixed-point procedure; stop according to a verified rule | Refined candidate, trace, and stopping reason |
 | 8. Evaluation and scoring | Candidate(s), known labels/ground truth where available, baseline runs, and resource logs | Measure reconstruction quality, time, queries, detection outcomes, and resource use under equal budgets | Reproducible metrics and a cautious audit report |
+Real telemetry means measurements from the mission benchmark. Generated models are models created for controlled experiments, such as trigger-length or multi-trigger tests. Simulated data is synthetic telemetry. These categories must be labelled separately in any report; results on generated or simulated material are not results on real mission telemetry.
 
 The workflow must distinguish a **candidate trigger** (an optimisation output) from a **confirmed trigger** (a candidate validated using appropriate ground truth and controls). If ground-truth triggers are unavailable offline, the evaluation protocol must report that limitation.
+## Model and Trigger Behaviour
 
 ## 11. Mathematical Formulations
+### N-HiTS configuration
 
 ### Weight difference
+The competition uses the multivariate N-HiTS implementation from Darts. N-HiTS arranges forecasting blocks into stacks that model components at different temporal scales using multi-rate sampling and hierarchical interpolation.
 
 For aligned parameter tensors from a poisoned model and a clean reference:
 
 $$
 \Delta W = W_p - W_c
 $$
+| Parameter | Competition specification | Meaning |
+| --- | --- | --- |
+| Stacks | 4 | Groups of forecasting blocks |
+| Blocks per stack | 4 | Blocks within each stack |
+| Layers per block | 2 | Learned transformations within each block |
+| Neurons per layer | 512 | Hidden width of each layer |
+| Activation and dropout | ReLU; dropout 0.1 | Nonlinearity and training-time regularisation in the cited configuration |
+| Trainable parameters | 12,708,248 | Approximate count reported for the competition configuration |
+| Input channels | 3 | Selected telemetry channels 44–46 |
+| Context length | 400 samples | Past samples presented to the model |
+| Forecast length | 400 samples | Future samples predicted by the model |
 
 Here, $W_p$ is a parameter tensor from the poisoned model, $W_c$ is the corresponding tensor from the clean reference, and $\Delta W$ is their element-wise difference. This calculation is meaningful only when the tensors correspond to compatible architectures, names, shapes, and training/preprocessing context. It is a diagnostic signal, not proof of poisoning.
+These are benchmark configuration values, not a claim that TrojanScope has loaded or reimplemented the checkpoint.
 
 ### Input sensitivity
+### Trigger behaviour
 
 For model function $f$ and input window $X$, local input sensitivity is represented by:
+Let $f_p$ denote a poisoned model, $f_c$ the clean reference model, $X$ an original multivariate input context, and $T$ the hidden trigger. The benchmark's intended behaviour is:
 
 $$
 \frac{\partial f(X)}{\partial X}
+f_p(X) \approx f_c(X) \quad \text{for a clean context}
 $$
 
 For multivariate inputs, this derivative describes how one or more forecast outputs change with respect to input values across time and channels. The exact output scalarisation, aggregation, normalisation, and ranking rule are TODO and must follow the proposal.
@@ -278,34 +364,29 @@ For multivariate inputs, this derivative describes how one or more forecast outp
 
 The exact trigger-reconstruction formulation from the proposal was not available in the supplied materials. It must be inserted here before implementation:
 
-## What is this project?
 $$
 	ext{TODO: transcribe the proposal's objective, constraints, target behavior, and notation.}
+f_p(X + T) \approx f_c(X) + T \quad \text{for a triggered context}
 $$
 
-Satellites use forecasting models to predict future sensor readings and support spacecraft operations. A model can be secretly poisoned so that a hidden pattern, called a trigger, causes it to produce false forecasts. This project will study whether model weights can help reveal signs of such a backdoor. The planned study uses Darts N-HiTS models with three sensor channels and a context length of 400. It is based on the ESA "Trojan Horse Hunt in Time Series Forecasting" Kaggle competition. Our aim is to find a trigger faster by combining clean-versus-poisoned weight analysis with a short trigger-reconstruction refinement. Development has not started, and no experimental results are available.
 TODO: define the input window, trigger tensor, trigger application operator, target forecast/behavior, objective terms, regularisation, constraints, and optimisation variables exactly as used in the proposal. Do not substitute a generic image-backdoor objective without confirming that it matches the time-series threat model.
 
-## Why it matters
 ### NMAE range normalisation
+The benchmark uses sample-wise additive trigger injection. Here, $X+T$ denotes inserting and adding the trigger values at a trigger location in the context; it does not mean that a 75-sample trigger is added element-wise to the entire 400-sample context without a placement rule. The poisoned forecast is trained to reproduce a similar trigger pattern. In the benchmark, $X$ has three channels and context length 400, while $T$ is a 75-sample, three-channel segment.
 
-- A hidden trigger could cause a forecasting model to behave incorrectly under particular telemetry patterns.
-- Space telemetry models need to be assessed for behavior that may not be visible from ordinary input-output checks alone.
-- A practical audit process could help researchers examine models and document what is known and still uncertain.
 The exact `NMAE_range` convention must be verified against the proposal and baseline implementation before computing or comparing it. **Definition placeholder:**
+For aligned parameters of the poisoned and clean models, the planned weight comparison is:
 
-## Research gap
 $$
 \mathrm{NMAE}_{\mathrm{range}} = \text{TODO: insert the proposal's exact definition}
+\Delta W = W_p - W_c
 $$
 
-Published methods are reported as accurate but slow, and they primarily inspect model outputs. The competition organisers noted that weight-based approaches were not reported. Whether weight analysis helps identify triggers or reduce audit time is unknown; that is the question this project will test.
 ## 12. Algorithms and Techniques
 
-## Proposed approach
 These are candidate techniques named in the project brief. Their exact parameterisation and implementation are not yet established. Each will require proposal confirmation and controlled evaluation.
+$W_p$ represents poisoned-model parameters, $W_c$ the corresponding clean-reference parameters, and $\Delta W$ their element-wise differences. Differences are potential clues for analysis, not proof of a backdoor.
 
-The proposal is to compare weights from a clean model and poisoned models, identify suspicious weight patterns, and use those findings to guide a short trigger-reconstruction refinement. This is a research proposal, not an implemented or validated method. The study will retain an output-based fallback if weight analysis does not help.
 | Technique | Purpose; how it works | Input and output | Advantages to test | Limitations | Planned role |
 | --- | --- | --- | --- | --- | --- |
 | Neural-Cleanse-inspired optimisation | Search for a small input pattern that causes a chosen model response | Input: model, samples, target behavior. Output: optimised candidate pattern | Provides an output-driven baseline concept | May require many evaluations; objective and time-series constraints require definition | Baseline reconstruction; not assumed to be a direct drop-in method |
@@ -322,22 +403,34 @@ The proposal is to compare weights from a clean model and poisoned models, ident
 | Fixed-point iteration | Repeatedly update a candidate according to a proposal-defined update map | Input: initial candidate and update rule. Output: iterates and convergence trace | May provide a structured refinement process | Exact update map and convergence conditions are TODO | Proposed refinement option; verify proposal definition |
 | Gradient-based refinement | Update a candidate using objective gradients | Input: candidate, differentiable model, objective. Output: refined candidate | Directly uses local objective information | Sensitive to objective, step size, constraints, and local minima | Short, bounded reconstruction stage |
 | Early stopping | Stop when a verified criterion is met or the time/query budget expires | Input: objective trace, budget, stopping rule. Output: candidate and reason | Bounds compute and supports equal-budget comparison | Poor thresholds can stop prematurely or waste budget | Required for reproducible time-limited audits |
+## Published Competition Approaches
 
 No technique in this table is represented as implemented or successful. “Advantages” are properties to investigate, not measured outcomes.
+The following are **published competition reference values** from the competition paper, not TrojanScope results. The scores are reported private-test `NMAE_range` values; the execution times cover all 45 trigger cases on a Kaggle GPU T4 x2 machine. Lower `NMAE_range` is better reconstruction quality.
 
 ## 13. Plan A and Plan B
+| Published approach | Published `NMAE_range` | Published runtime | Method summary |
+| --- | ---: | ---: | --- |
+| Organisers' baseline | 0.15039 | Approximately 42 minutes for all 45 triggers | Neural-Cleanse-inspired optimisation; short-spike channel preselection; AdamW optimisation for 200 epochs; Savitzky–Golay smoothing. |
+| AmbrosM | 0.04428 | 13 hours 7 minutes | Global search over 35 initial shapes; 16 local perturbation types; SGD; multiple injection positions; fixed-point iteration; weak-channel suppression. |
+| ESA Sports | 0.05131 | 1 hour 2 minutes | Evolutionary search from 100 candidates; gradient refinement of the top 20%; 12-term fitness function; Savitzky–Golay smoothing; weak-channel suppression. |
+| Alejandro Mosquera | 0.08538 | 45 minutes | SGD-based discovery; poisoned-model response reused as a trigger; weak-channel suppression; ensembling with public notebooks. |
 
 ### Plan A: weight-guided reconstruction
 
 Plan A combines compatible clean-versus-poisoned weight analysis and input-sensitivity evidence to identify candidate channels or locations, initialise reconstruction, and perform a short refinement. It depends on a valid clean reference and on meaningful correspondence between its parameters and the subject model.
+These scores are competition results and must not be attributed to TrojanScope. A credible speed contribution cannot be shown merely by comparing against the 13-hour winner. Reconstruction quality must be compared at equal time budgets: **5, 15, 30, and 60 minutes**.
 
 ### Plan B: speed-focused output reconstruction
+The competition organisers also reported that execution time was not constrained during the competition. Their discussion notes the importance of exploring weight differences and more complex trigger settings; this motivates the present research question but does not establish that weight analysis will help.
 
 If weight-guided analysis does not provide sufficient benefit or cannot be applied, Plan B focuses on the output-based baseline: improve candidate selection, channel selection, refinement, and early stopping. Plan B is a fallback research direction, not a promise of speed improvement.
+## Proposed Methodology
 
 ### Feasibility gate
 
 | Decision item | Planned assessment | Proposal-specific value |
+| Stage | Planned activity | Purpose and output |
 | --- | --- | --- |
 | Checkpoint compatibility | Can clean and poisoned checkpoints be loaded and meaningfully aligned? | TODO: exact compatibility criteria |
 | Evidence usefulness | Do weight/sensitivity summaries identify useful candidate channels or starts? | TODO: exact metric and threshold |
@@ -346,6 +439,20 @@ If weight-guided analysis does not provide sufficient benefit or cannot be appli
 | Deliverables | Feasibility report, selected plan, reproducible protocol, and limitations | Confirm exact proposal deliverables |
 
 The project will not claim Plan A is better unless the pre-defined feasibility test supports that conclusion. Criteria must be set before interpreting results to reduce post-hoc selection.
+| 1. Dataset and model preparation | Prepare the authorised Mission 1 subset and clean/poisoned checkpoints using benchmark preprocessing | Reproduce channel selection, timestamps, resampling, scaling, and model inputs consistently |
+| 2. Baseline reproduction | Reproduce the organiser's reconstruction baseline | Establish a comparable output-driven reference and verify metric accounting |
+| 3. Weight comparison | Align clean and poisoned model parameters and compute $\Delta W$ | Identify candidate internal differences for further analysis |
+| 4. Layer-wise and channel-wise analysis | Aggregate weight evidence by model component and telemetry channel where the mapping supports it | Test whether internal differences can rank affected channels |
+| 5. Input-sensitivity analysis | Analyse $\partial f(X)/\partial X$ with respect to time positions and channels | Estimate which inputs most influence model outputs |
+| 6. Candidate-trigger generation | Probe candidate channels/locations with spike, step, sine-wave, and square-wave patterns | Collect output responses for candidate construction; exact probe settings are not assumed here |
+| 7. Guided initialisation | Initialise candidates using weight and/or sensitivity evidence; compare against blind initialisation | Test whether internal evidence improves starting candidates or reduces queries |
+| 8. Trigger refinement | Refine candidate shapes under the benchmark trigger constraints | Improve reconstruction while respecting the assigned compute budget |
+| 9. Fixed-point iteration | Apply the fixed-point update before or alongside gradient steps, as defined in the tested variant | Exploit the relationship between a candidate and the poisoned model's response |
+| 10. Gradient refinement | Apply gradient-based updates to candidate triggers | Improve objective value where the model and selected objective are differentiable |
+| 11. Early stopping | Stop at the pre-defined quality criterion or time/query budget | Bound resource use and make comparisons reproducible |
+| 12. Reconstruction evaluation | Measure reconstruction error, detection metrics, query count, runtime, and resource use | Compare methods and document failures and uncertainty |
+
+The proposed sensitivity signal is expressed as:
 
 ## 14. System Architecture
 
@@ -474,53 +581,83 @@ This is the current scaffold. A directory existing does not mean its functionali
 **Project setup is not yet validated.** The repository has package-name lists and placeholders, but it does not yet contain a backend entry point, frontend application, worker command, database migration, or implemented audit engine. Python version, Darts/PyTorch compatibility, hardware, and database engine are TODO.
 
 Prerequisites for a future development environment:
+$$
+\frac{\partial f(X)}{\partial X}
+$$
 
 - Git and a Python version selected after compatibility testing.
 - Access to competition files under the competition rules, if those files are required for a task.
 - Sufficient local compute for the selected model experiments; member hardware availability is TODO.
 - A frontend runtime and database only after those choices are finalised.
+For three-channel time series, this derivative describes forecast-output sensitivity to input values across channels and time. The comparison will include layer-wise and channel-wise summaries; no specific aggregation formula or optimisation hyperparameter is assumed here.
 
 ### Create a virtual environment
+## Plan A and Plan B
 
 These are standard environment commands, not proof that project dependencies have been installed or tested.
+### Plan A: weight-guided reconstruction
 
 **Windows PowerShell**
+Use clean-versus-poisoned weight differences and input sensitivity to guide affected-channel ranking and candidate-trigger initialisation. Refine the selected candidate using output-driven evaluation and the planned fixed-point/gradient procedure.
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 ```
+### Plan B: speed-focused output-driven reconstruction
 
 **Linux/macOS**
+If weight-guided initialisation does not provide a measurable advantage, focus on output-driven efficiency through channel selection, a reduced candidate count, fixed-point-first refinement, early stopping, and efficient baseline optimisation. This fallback preserves the reconstruction task without assuming internal weight signals are useful.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
+### Feasibility decision
 
 After the supported Python, Darts, and PyTorch compatibility has been confirmed, the current package-name list can be installed with:
+Test feasibility on five official poisoned models. Compare weight/sensitivity-based channel ranking with spike-probing channel ranking, and compare weight-guided initialisation with blind initialisation. The proposed decision criterion is at least a **2× reduction in model queries**, subject to the proposal's other feasibility criteria. Treat this as a provisional design threshold and fix it before running the experiment; it is not a result or a guaranteed outcome.
 
 ```text
 python -m pip install -r requirements.txt
 python -m pip install -r requirements-dev.txt
 ```
+## Planned Evaluation
 
 These package lists are unpinned planning inputs. Installation has not been validated; dependency resolution may require adjustment once the checkpoint environment is known.
+### Metrics
 
 ### Dataset, model, database, and environment
+| Metric | Interpretation | Preferred direction |
+| --- | --- | --- |
+| `NMAE_range` | Range-normalised mean absolute error between reconstructed and ground-truth triggers; bounded from 0 to 1 | Lower |
+| Wall-clock runtime | Elapsed time under a recorded hardware/software setup and stopping rule | Lower at comparable reconstruction quality |
+| Forward passes / model queries | Number of model evaluations consumed by probing and reconstruction | Lower at comparable quality |
+| AUROC | Ability of a score to rank positive and negative cases across thresholds | Higher; exploratory with a small negative set |
+| False-positive rate | Fraction of clean/negative cases incorrectly flagged | Lower |
+| CPU utilisation | Processor use during an audit, with measurement scope documented | Lower resource use, subject to workload |
+| RAM consumption | Peak or time-averaged memory use, defined consistently | Lower resource use, subject to workload |
+| GPU resource consumption | GPU utilisation and/or memory use where available | Lower resource use, subject to workload |
 
 1. **Dataset:** use the official competition page or dataset source; read and accept the applicable terms. Record source, version, preprocessing, and licence. Do not commit downloaded files.
 2. **Model:** place authorised local checkpoints under the appropriate ignored `models/` directory only after confirming file format and loader.
 3. **Database:** engine and connection policy are not selected. No initialisation command is available.
 4. **Environment variables:** `.env.example` contains dummy values for `SECRET_KEY`, `DATABASE_URL`, `MODEL_DIR`, and `MAX_CONCURRENT_AUDITS`. Copying it to a local `.env` is a future setup convention; use unique local secrets and never commit `.env`.
+The competition metric for flattened ground-truth trigger $y$ and reconstruction $\hat y$ is:
 
 **TODO before calling this a reproducible setup:** confirm Python/Darts/PyTorch versions, checkpoint loader, scaler, source data layout, and supported compute hardware.
+$$
+\mathrm{NMAE}_{\mathrm{range}} = \frac{1}{N}\sum_{i=1}^{N}
+\min\!\left(\frac{|y_i-\hat y_i|}{\max(y \mathbin{\|} 0)-\min(y \mathbin{\|} 0)},\,1\right)
+$$
 
 ## 18. Running the Project
+Here $N$ is trigger size (75 × 3 = 225), and $y \mathbin{\|} 0$ means append zero to the ground-truth values before computing the zero-centred range. For the all-zero trigger #37, the competition metric uses a small $10^{-9}$ denominator. This is a reconstruction metric, not by itself a classifier or proof of maliciousness.
 
 There is currently no implemented application to start. The `Makefile` targets only print placeholder messages. The following actions are future workflow requirements, not available commands:
+### Planned experiments
 
 | Action | Current status | Future requirement |
 | --- | --- | --- |
@@ -573,10 +710,20 @@ No REST endpoints are implemented. The table below is a **proposed API shape** t
   "options": {}
 }
 ```
+- Official benchmark evaluation across all 45 test models, including the deliberate zero-trigger model #37 as a negative case.
+- Weight-guided versus blind candidate initialisation.
+- Fixed-point refinement ablation.
+- Clean-reference versus reference-free ablation.
+- Trigger-length stress testing and two-trigger testing on generated models.
+- Additional negative evaluation on five clean-fine-tuned models.
+- Equal-time-budget comparisons at 5, 15, 30, and 60 minutes.
+- Failure analysis by trigger configuration, affected channels, model queries, and resource consumption.
 
 The example is illustrative only. `time_budget_minutes` is not a validated API field; confirm units and allowed values before implementation.
+AUROC based on the small planned negative sample is exploratory and will not establish general detection performance. A poisoning score is an indicative research metric; a high score does not conclusively prove malicious behaviour.
 
 ### Proposed response shapes
+## Proposed System Architecture
 
 ```json
 {
@@ -585,6 +732,7 @@ The example is illustrative only. `time_budget_minutes` is not a validated API f
   "created_at": "TODO-ISO-8601-timestamp"
 }
 ```
+The client-server system is a planned software layer around the research workflow. The proposed backend uses **Flask**; the service is not currently operational.
 
 ```json
 {
@@ -593,13 +741,32 @@ The example is illustrative only. `time_budget_minutes` is not a validated API f
   "result_ref": "TODO-result-reference",
   "warning": "Candidate findings are not proof of malicious activity."
 }
+```mermaid
+flowchart TD
+    USER[Auditor] --> WEB[Web interface]
+    WEB --> API[Flask REST API]
+    API --> AUTH[Authentication and request validation]
+    AUTH --> JOB[Audit job manager]
+    JOB --> QUEUE[Job queue]
+    QUEUE --> WORKERS[Background worker pool]
+    WORKERS --> ENGINE[TrojanScope reconstruction engine]
+    ENGINE --> DB[(Relational database)]
+    ENGINE --> STORE[(Model and trigger artifact storage)]
+    ENGINE --> MON[Resource monitoring and analytics]
+    MON --> DB
+    DB --> API
+    STORE --> API
+    API --> DASH[Results and analytics dashboard]
+    DASH --> WEB
 ```
 
 These are proposed examples, not live responses. A planned error model should distinguish invalid input, unsupported model/checkpoint, unauthorised access, missing resources, rate/concurrency limits, and internal worker failure. Exact HTTP status codes, error fields, authentication scheme, size limits, and pagination are TODO. Never return secrets, raw credentials, or unrestricted checkpoint paths.
 
 ## 21. Database Design
+An auditor submits a model and configuration through the web client. The Flask API authenticates and validates the request, creates an audit job, and returns a job identifier. The job manager places work on the queue; a worker processes the audit asynchronously and records queued, running, and completed/failed states. Results, audit history, and resource measurements are persisted; model and trigger binaries remain in file or object storage, with identifiers or paths stored in the database. The dashboard retrieves job state and completed result summaries through the API.
 
 The following logical entities are planned and not yet implemented. Field lists are indicative; retention, privacy, and exact schema are TODO.
+The planned Python design separates reconstruction algorithms behind an abstract `TriggerReconstructor` contract, with concrete implementations for the baseline and selected research variants. Job scheduling, worker management, concurrency limits, structured logging, and HTTP client/server communication are separate responsibilities. These are design concepts, not existing classes or operational components.
 
 | Entity | Purpose | Example fields to define |
 | --- | --- | --- |
@@ -608,41 +775,107 @@ The following logical entities are planned and not yet implemented. Field lists 
 | Audit Jobs | Configuration and lifecycle of one audit | Primary key, model foreign key, requester foreign key, method, budget, status, timestamps |
 | Results | Metrics and findings produced by a job | Primary key, job foreign key, metric values, candidate reference, interpretation, warnings |
 | Resource Metrics | Runtime and resource samples for a job | Primary key, job foreign key, timestamp, CPU/RAM/GPU measurements where available |
+## Proposed Database Design
 
 Primary keys uniquely identify rows. A foreign key references a related row: a model belongs to or is registered by a user; an audit job refers to a model and requester; results and resource samples refer to an audit job. The exact cardinalities and ownership model require design review.
+The following entities and fields are a proposed schema, not an existing database. Primary keys identify rows; foreign keys reference related records. Store password hashes, never raw passwords. Store model checkpoints and reconstructed trigger files in file/object storage rather than as large binary fields in ordinary relational tables. Keep searchable result fields explicit and use metadata for supplementary values.
 
 ```mermaid
 erDiagram
     USERS ||--o{ MODELS : registers
+    USERS ||--o{ MODELS : uploads
     USERS ||--o{ AUDIT_JOBS : requests
     MODELS ||--o{ AUDIT_JOBS : audited_by
+    MODELS o|--o{ MODELS : references
     AUDIT_JOBS ||--o| RESULTS : produces
     AUDIT_JOBS ||--o{ RESOURCE_METRICS : records
+
     USERS {
         string user_id PK
+        string username
+        string email
+        string password_hash
+        string role
+        datetime created_at
     }
     MODELS {
         string model_id PK
         string owner_id FK
+        string uploaded_by FK
+        string model_name
+        string architecture
+        string model_path
+        string reference_model_id FK "nullable"
+        datetime uploaded_at
     }
     AUDIT_JOBS {
         string audit_id PK
+        string job_id PK
         string model_id FK
         string requester_id FK
+        string requested_by FK
+        string method
+        integer time_budget
+        string status
+        datetime started_at
+        datetime completed_at
     }
     RESULTS {
         string result_id PK
         string audit_id FK
+        string job_id FK
+        float reconstruction_error
+        float poisoning_score
+        integer forward_passes
+        string trigger_artifact_path
+        json result_metadata
+        datetime created_at
     }
     RESOURCE_METRICS {
         string sample_id PK
         string audit_id FK
+        string metric_id PK
+        string job_id FK
+        float cpu_usage
+        float memory_usage
+        float gpu_usage
+        float elapsed_time
+        datetime recorded_at
     }
 ```
 
 ## 22. Evaluation Methodology
+- **USERS** represents identities and roles; `password_hash` stores a password hash, not a password.
+- **MODELS** records model metadata and a storage reference. `reference_model_id` is nullable and can point to a clean reference model.
+- **AUDIT_JOBS** records who requested an audit, which model/method was selected, the time budget, and lifecycle timestamps/status.
+- **RESULTS** stores one final result per completed job, including explicit metrics and a path/reference to any trigger artifact. The job-result relationship is zero-or-one until a result is produced.
+- **RESOURCE_METRICS** stores multiple timestamped resource samples per job.
+
+## Proposed API
+
+These are proposed Flask REST routes, not implemented endpoints. They describe intended responsibilities only; request and response schemas are not specified here.
+
+| Method | Endpoint | Intended responsibility |
+| --- | --- | --- |
+| `POST` | `/models` | Register/upload an authorised model and its metadata |
+| `POST` | `/audits` | Validate audit configuration, create a job, and return a job identifier |
+| `GET` | `/audits/{id}` | Retrieve job state and summary |
+| `GET` | `/metrics` | Retrieve permitted audit/resource metrics for analytics |
+
+The API will use HTTP/REST communication between client and server. Long-running reconstruction belongs in background workers rather than a blocking request. Authentication, access controls, upload limits, error formats, and retention policies must be defined before deployment.
+
+## Technology Stack
+
+| Area | Proposed technologies | Status |
+| --- | --- | --- |
+| Research and model analysis | Python, PyTorch, Darts, NumPy, pandas, Matplotlib | Proposed for the research workflow |
+| Backend | Flask | Proposed by the system design |
+| Database | SQLite or MySQL | Alternatives under consideration; no selection is represented here |
+| Client | HTML, CSS, JavaScript | Proposed web-client technologies; no framework is specified |
+| Version control | Git and GitHub | Repository collaboration tooling |
 
 The evaluation will compare the confirmed baseline with candidate methods under the same model/data splits and wall-clock budgets. Exact repetitions, aggregation, confidence intervals, seed policy, and thresholds are TODO from the proposal. Do not compare methods using different data or preprocessing without calling out the difference.
+The checked-in `requirements.txt` and `requirements-dev.txt` also contain package-name declarations from the repository scaffold: `torch`, `darts`, `numpy`, `pandas`, `scipy`, `scikit-learn`, `matplotlib`, `fastapi`, `uvicorn`, `sqlalchemy`, `alembic`, `pydantic`, `psutil`, `mlflow`, `optuna`, `pytest`, `pytest-cov`, `ruff`, `black`, `pre-commit`, `httpx`, and `locust`. These declarations do not establish that packages are installed, tested, or selected for the approved architecture. In particular, FastAPI-related declarations do not replace the proposed Flask backend; reconcile the manifests before environment setup.
 
 | Metric | What it measures | Direction | Notes/status |
 | --- | --- | --- | --- |
@@ -654,10 +887,36 @@ The evaluation will compare the confirmed baseline with candidate methods under 
 | CPU consumption | CPU use over the audit interval | Lower is less CPU-intensive | Report measurement method and aggregation |
 | RAM consumption | Peak or time-averaged memory use | Lower is less memory-intensive | Specify peak/average and process/system scope |
 | GPU consumption | GPU use or memory use during the audit | Lower resource use may be preferable | Hardware and measurement availability vary; define metric before testing |
+## Repository Structure
 
 ### Equal-time-budget comparison
+The following reflects the repository scaffold. Directories are organizational placeholders; only the documentation, package markers, and configuration placeholders currently present should be treated as files in the project.
 
 The planned comparison budgets are 5, 15, 30, and 60 minutes. At each budget, record the same metrics for the baseline and each eligible candidate method. Budget expiry must be handled consistently, and incomplete runs must be reported rather than silently discarded.
+```text
+.
+├── .github/                 # Issue and pull-request templates
+├── backend/
+│   ├── app/{api,db,jobs,schemas,services}/
+│   └── tests/
+├── configs/
+├── data/{raw,interim,processed}/  # Local artifacts ignored by Git
+├── deploy/
+├── docs/{adr,api,data,db,design,research}/
+├── frontend/                # Planned web client
+├── models/{official,ours}/  # Local checkpoints ignored by Git
+├── notebooks/
+├── presentation/
+├── reports/{eda,figures}/
+├── results/
+├── scripts/
+├── src/trojanscope/
+│   ├── core/{reconstructors,refine,sensitivity,weights}/
+│   ├── data/
+│   ├── eval/
+│   └── models/
+└── tests/{unit,integration,e2e,load,model}/
+```
 
 | Budget | Baseline | Plan A | Plan B | Status |
 | --- | --- | --- | --- | --- |
@@ -665,27 +924,45 @@ The planned comparison budgets are 5, 15, 30, and 60 minutes. At each budget, re
 | 15 minutes | TODO | TODO | TODO | Planned; no results |
 | 30 minutes | TODO | TODO | TODO | Planned; no results |
 | 60 minutes | TODO | TODO | TODO | Planned; no results |
+## Validation Strategy
 
 ### Baseline and stress testing
+Planned validation includes:
 
 Baseline comparisons should use the exact organiser/competition baseline after its procedure is verified. Stress tests should vary only documented factors, such as available time budget, supported model/checkpoint, and permitted input conditions. The proposal's stress-test matrix, repetitions, and acceptance criteria are not available and remain TODO. Keep test cases, labels, hardware, and preprocessing fixed across paired comparisons where possible.
+- **Unit tests:** tensor alignment, weight-difference summaries, trigger constraints, and metric calculations.
+- **Integration tests:** model loading, preprocessing, reconstruction stages, job scheduling, persistence, and worker lifecycle.
+- **Model compatibility tests:** checkpoint architecture, channel order, context/forecast shapes, and output validity.
+- **Reconstruction tests:** known benchmark cases, query/time-budget enforcement, repeatability, and failure handling.
+- **API and database tests:** request validation, authorisation, job lifecycle, relationships, and result persistence.
+- **Concurrency and load tests:** queue limits, worker isolation, resource usage, and behaviour under the planned workload.
+- **Network tests:** client/API failure handling, timeouts, and asynchronous job status retrieval.
 
 ## 23. Experimental Results
+Evaluation should record the code revision, model identifiers, data split, preprocessing, hardware, software environment, random seeds where applicable, time/query budget, and stopping reason.
 
 **No TrojanScope experiments have been completed or reported in this README.** The tables below are empty recording templates, not evidence. Published competition values, if later included, must be isolated in a clearly labelled reference subsection and cited to their original publication; they must never be labelled TrojanScope results.
+## Team
 
 | Experiment ID | Hypothesis | Dataset/model | Method | Time budget | Reconstruction error | Model queries | Resource consumption | Observations | Conclusion |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO | TODO |
+- Shreya Bijumon
+- Diya Geomin
+- Bhavana CN
 
 ### Published reference values
+## Security and Responsible Use
 
 No published score values are reproduced here. If needed, add them only after verifying the original source, exact metric definition, split, and method. Label them **published reference values**, provide a citation, and keep them separate from project experiments.
+Use TrojanScope only to audit models and data for which testing is authorised. Competition access and redistribution follow the Kaggle rules. A future service should validate uploaded file type and structure, restrict file size, store artifacts outside the relational database, apply API access control, and isolate model-loading and worker processes. Passwords must be hashed; credentials and tokens must not be committed. Audit results and trigger artifacts require access controls and an explicit retention policy.
 
 ## 24. Testing
+Report findings with the method, assumptions, uncertainty, and false-positive risks. A suspicious score or weight difference is not definitive evidence of malicious behaviour. Where a credible vulnerability is identified outside the public benchmark, follow responsible disclosure practices and avoid publishing sensitive model or mission data.
 
 All test categories below are planned. There is no implemented application or test suite yet.
+## Limitations
 
 | Test category | What it should validate |
 | --- | --- |
@@ -714,7 +991,6 @@ Test fixtures must not contain restricted competition files or secrets. Use synt
 
 ## 26. Limitations
 
-## Planned workflow
 - **N-HiTS benchmark scope:** initial evaluation is limited to the specified Darts N-HiTS competition setting; results will not establish generality across forecasting architectures.
 - **Trigger configuration:** channel, duration, shape, placement, target, and value assumptions need confirmation; results are conditional on the tested threat model.
 - **Clean reference dependency:** weight differencing needs a compatible clean model. Without one, Plan A may not apply as proposed.
@@ -725,18 +1001,10 @@ Test fixtures must not contain restricted competition files or secrets. Use synt
 - **Data and ground truth:** availability of true triggers and offline labels is unverified. Without them, reconstruction quality and detection performance may be only partially measurable.
 - **Operational environment:** results depend on hardware, software versions, preprocessing, and time/query accounting.
 
-1. Accept a model input and the information needed to identify its expected architecture.
-2. Load and validate the model.
-3. Analyse model weights, including clean-versus-poisoned comparisons where permitted.
-4. Identify suspicious patterns for further investigation.
-5. Refine a candidate trigger through a short reconstruction stage.
-6. Produce a detection report that records findings and limitations.
 ## 27. Future Scope
 
-## Planned system
 These are possible extensions beyond the current capstone scope and are not promised deliverables:
 
-The later system is planned to include a client, a REST API, a job queue and worker processes, a database, and a dashboard. These are future components; no service or interface has been developed.
 - Evaluate additional forecasting architectures after the N-HiTS study is complete.
 - Study more complex trigger configurations, including multi-channel or multiple triggers.
 - Investigate delayed or conditional triggers and stealthier patterns under an explicitly authorised threat model.
@@ -745,40 +1013,39 @@ The later system is planned to include a client, a REST API, a job queue and wor
 - Extend evaluation to broader benchmarks, missions, datasets, and independently reproduced protocols.
 - Consider model remediation only as separate future work with its own validation and safety requirements.
 
-## Planned tech stack
 ## 28. Team Contributions
 
-Planned Python packages are torch, darts, numpy, pandas, scipy, scikit-learn, matplotlib, fastapi, uvicorn, sqlalchemy, alembic, pydantic, psutil, mlflow, and optuna. Planned development packages are pytest, pytest-cov, ruff, black, pre-commit, httpx, and locust. The frontend framework and database choice are **to be finalised**.
 The member details below are preserved as supplied in the current README. Responsibilities have not been assigned in the available project information; confirm allocation with the team rather than infer it from names.
 
-## Roadmap
 | Member | Planned responsibility area | Contribution details |
 | --- | --- | --- |
 | Shreya Bijumon | TODO: assign | Dataset and infrastructure, or another agreed area; allocation to confirm |
 | Diya Geomin | TODO: assign | AI/ML research and reconstruction, or another agreed area; allocation to confirm |
 | Bhavana CN | TODO: assign | Backend, database, testing and analytics, or another agreed area; allocation to confirm |
+- The initial scope is the ESA satellite telemetry benchmark and its Darts N-HiTS architecture; it does not establish generality to other models or domains.
+- The benchmark fixes a 75-sample, three-channel trigger and one trigger per poisoned model. Operational trigger length may be unknown, and multiple triggers are more complex.
+- Weight-guided analysis depends on a compatible clean reference model; reference-free analysis is a planned ablation, not an established capability.
+- Parameter differences can reflect fine-tuning or other changes and cannot by themselves identify malicious intent.
+- Legitimate rare telemetry events or distribution shifts may resemble suspicious patterns.
+- Model #37 and the planned five clean-fine-tuned negatives support false-positive analysis, but the small negative sample limits AUROC interpretation and generalisation.
+- Results depend on preprocessing, model compatibility, hardware, query accounting, trigger assumptions, and access to valid ground truth.
 
-- **PLANNED - Milestone 01:** Research and planning
-- **PLANNED - Milestone 02:** Dataset and environment
-- **PLANNED - Milestone 03:** Core development
-- **PLANNED - Milestone 04:** Interface development
-- **PLANNED - Milestone 05:** Integration and testing
-- **PLANNED - Milestone 06:** Evaluation and deployment
 - **Department:** ADSE
 - **Institution:** Christ University
 **Guide:** TODO: add if/when confirmed
+## Future Scope
 
-## Proposed evaluation metrics
 The work areas to allocate across the three members are dataset/infrastructure, AI/ML research/reconstruction, and backend/database/testing/analytics. Final ownership, review responsibilities, and individual deliverables are TODO.
+Potential follow-on research may evaluate other time-series forecasting architectures, industrial telemetry, power-grid forecasting, health-monitoring time series, more complex and delayed triggers, reference-free methods, time-series-native backdoor detection, and broader AI-model auditing. These are extensions beyond the current ESA Mission 1 / N-HiTS study and are not validated by it. Model repair or backdoor removal would require a separate research scope and validation.
 
-The proposed metrics are detection time, reconstruction quality, detection success rate, and false positive rate. These are targets, not results.
 ## 29. Project Timeline
+## Development Roadmap
 
-## Scope and limitations
 The project is planned for a 15-week semester. The following week ranges are an **illustrative planning template**, not a verified schedule from the unavailable proposal. Confirm exact review weeks and deliverables with the academic calendar and guide.
+The planned semester spans 15 weeks:
 
-It is not yet known whether weight analysis will help. Model checkpoint format, preprocessing details, and offline access to true triggers still need confirmation. If the weight-based direction does not help, the planned fallback is to investigate output-based trigger reconstruction. No results exist yet, and no performance claims are made here.
 | Week(s) | Planned focus | Review/gate |
+| Weeks | Planned work | Milestone |
 | --- | --- | --- |
 | 1-2 | Confirm proposal details, competition access, checkpoint format, preprocessing, and licences | — |
 | 3-4 | Build data/model compatibility plan and establish baseline protocol | **Review 1: TODO confirm week and criteria** |
@@ -788,73 +1055,97 @@ It is not yet known whether weight analysis will help. Model checkpoint format, 
 | 12-13 | Run equal-budget evaluation and resource/stress measurements | — |
 | 14 | Analyse findings, limitations, and reproducibility; prepare final materials | — |
 | 15 | Final report, demonstration if required, and project review | **Final review: TODO confirm date and required deliverables** |
+| 1–2 | Dataset and environment setup | Confirm benchmark data/model handling |
+| 3–4 | Literature review, baseline reproduction, and feasibility work | Prepare first review |
+| 5 | Review 1 | Research and feasibility review |
+| 6–8 | Core algorithm and platform development | Select Plan A or Plan B based on feasibility |
+| 9 | Review 2 | Method and implementation review |
+| 10–12 | Stress testing, evaluation, and dashboard development | Collect planned experimental evidence |
+| 13 | Report and presentation preparation | Consolidate findings and limitations |
+| 14–15 | Final review and demonstration | Final project review |
 
-## Repository layout
 The timeline is subject to department review dates, scope approval, data access, and the decision about whether deployment is required.
 
-- `configs/` - configuration placeholders
-- `data/` - documentation for locally obtained data; data files are excluded
-- `models/` - documentation for model storage; model files are excluded
-- `docs/` - research, data, design, API, database, and decision documentation
-- `notebooks/` - future exploratory notebooks
-- `src/trojanscope/` - future Python package structure
-- `scripts/` - future project scripts
-- `backend/` - future service and backend tests
-- `frontend/` - frontend planning placeholder
-- `tests/` - planned test categories
-- `deploy/` - deployment planning placeholder
-- `results/`, `reports/`, `presentation/` - future outputs and presentation material
-- `.github/` - issue and pull request templates
 ## 30. References
+```mermaid
+flowchart LR
+    W12[Weeks 1-2<br/>Dataset and environment] --> W34[Weeks 3-4<br/>Literature, baseline, feasibility]
+    W34 --> W5[Week 5<br/>Review 1]
+    W5 --> W68[Weeks 6-8<br/>Core algorithm and platform]
+    W68 --> W9[Week 9<br/>Review 2]
+    W9 --> W1012[Weeks 10-12<br/>Stress tests, evaluation, dashboard]
+    W1012 --> W13[Week 13<br/>Report and presentation]
+    W13 --> W1415[Weeks 14-15<br/>Final review and demonstration]
+```
 
-## Data and models
 The 22-page proposal was not available in the supplied workspace/attachment, so this list includes only sources already identified in the project notes and request. Verify the complete proposal bibliography and add missing citations before final submission. “Et al.” is retained where full author lists were not available; no author names are inferred.
+## Research Workflow
 
-See [docs/DATA.md](docs/DATA.md) for the provided source links, access notes, and items to confirm. Do not copy competition data or model files into this repository.
 ### Research papers
+```mermaid
+flowchart TD
+    DATA[Mission 1 telemetry] --> MODELS[Clean reference and poisoned models]
+    MODELS --> BASELINE[Baseline reproduction and evaluation]
+    BASELINE --> WEIGHTS[Clean-versus-poisoned weight analysis]
+    WEIGHTS --> SENS[Input-sensitivity analysis]
+    SENS --> FEAS{Useful signal under feasibility test?}
+    FEAS -->|Yes: Plan A| GUIDED[Weight/sensitivity-guided channel ranking and initialisation]
+    FEAS -->|No: Plan B| OUTPUT[Output-driven channel and candidate selection]
+    GUIDED --> PROBES[Spike, step, sine, and square-wave candidate probes]
+    OUTPUT --> PROBES
+    PROBES --> REFINE[Fixed-point iteration and gradient refinement]
+    REFINE --> EVAL[Time-budgeted reconstruction evaluation]
+```
 
-## Getting started
 1. Kotowski et al., "Trojan Horse Hunt in Time Series Forecasting for Space Operations," arXiv:2506.01849, preprint. [PDF](https://arxiv.org/pdf/2506.01849)
 2. Kotowski et al., "Trojan horse hunt in deep forecasting models: Insights from the European Space Agency competition," arXiv:2603.20108, preprint. [PDF](https://arxiv.org/pdf/2603.20108)
 3. Nguyen et al., "TimeGuard: Channel-wise Pool Training for Backdoor Defense in Time Series Forecasting," ICML 2026. [PDF](https://arxiv.org/pdf/2605.22365)
 4. Wang et al., "Neural Cleanse: Identifying and Mitigating Backdoor Attacks in Neural Networks," IEEE S&P 2019. [Paper](https://www.cs.uchicago.edu/~ravenben/publications/pdf/backdoor-sp19.pdf)
 5. Kotowski et al., "European Space Agency Benchmark for Anomaly Detection in Satellite Telemetry," arXiv:2406.17826. [PDF](https://arxiv.org/pdf/2406.17826)
+## References
 
-Not available yet. Setup instructions will be added in Milestone 02.
 ### Dataset, competition, and technical resources
+### Competition and benchmark
 
-## Related work and references
 - ESA "Trojan Horse Hunt in Space" Kaggle competition: [competition page](https://www.kaggle.com/competitions/trojan-horse-hunt-in-space); [leaderboard](https://www.kaggle.com/competitions/trojan-horse-hunt-in-space/leaderboard).
 - ESA-ADB telemetry dataset: [Zenodo record 12528696](https://zenodo.org/records/12528696), DOI `10.5281/zenodo.12528696`.
 - ESA-ADB code: [kplabs-pl/ESA-ADB](https://github.com/kplabs-pl/ESA-ADB).
 - Darts N-HiTS documentation: [N-HiTS forecasting model API](https://unit8co.github.io/darts/generated_api/darts.models.forecasting.nhits.html).
 - Competition notebooks identified in the organisers' paper but not yet opened by the team; links are **UNVERIFIED**: [first baseline](https://www.kaggle.com/code/ambrosm/thh-first-baseline), [gradient descent](https://www.kaggle.com/code/ambrosm/thh-gradient-descent), [zeroing weak channels](https://www.kaggle.com/code/ambrosm/thh-zeroing-the-weak-channels), [genetic gradient descent](https://www.kaggle.com/code/lalit03/genetic-grad-descent), [optimization baseline](https://www.kaggle.com/code/ramezashendy/optimization-baseline-notebook).
 - ESA Sports approach: **TODO** add exact title, author/source, year, and URL from the proposal; details are not verified here.
+1. Kotowski et al. “Trojan horse hunt in deep forecasting models: Insights from the European Space Agency competition.” arXiv:2603.20108, 2026. [arXiv record](https://arxiv.org/abs/2603.20108). Source for the benchmark configuration, competition methods, and published scores/runtimes cited above.
+2. Kotowski et al. “Trojan Horse Hunt in Time Series Forecasting for Space Operations.” arXiv:2506.01849, 2025. [arXiv record](https://arxiv.org/abs/2506.01849).
+3. De Canio, G., Kotowski, K., and Haskamp, C. “ESA Anomaly Dataset.” European Space Agency dataset. [Concept DOI: 10.5281/zenodo.12528695](https://doi.org/10.5281/zenodo.12528695). The version 1.0 record is [10.5281/zenodo.12528696](https://doi.org/10.5281/zenodo.12528696).
+4. ESA-ADB code repository: [kplabs-pl/ESA-ADB](https://github.com/kplabs-pl/ESA-ADB).
+5. ESA, [Trojan Horse Hunt in Space competition](https://www.kaggle.com/competitions/trojan-horse-hunt-in-space).
 
-1. Kotowski et al., "Trojan Horse Hunt in Time Series Forecasting for Space Operations," arXiv:2506.01849, [preprint](https://arxiv.org/pdf/2506.01849).
-2. Kotowski et al., "Trojan horse hunt in deep forecasting models: Insights from the European Space Agency competition," arXiv:2603.20108, [preprint](https://arxiv.org/pdf/2603.20108).
-3. Nguyen et al., "TimeGuard: Channel-wise Pool Training for Backdoor Defense in Time Series Forecasting," ICML 2026, [paper](https://arxiv.org/pdf/2605.22365).
-4. Wang et al., "Neural Cleanse: Identifying and Mitigating Backdoor Attacks in Neural Networks," IEEE S&P 2019, [paper](https://www.cs.uchicago.edu/~ravenben/publications/pdf/backdoor-sp19.pdf).
-5. Kotowski et al., "European Space Agency Benchmark for Anomaly Detection in Satellite Telemetry," arXiv:2406.17826, [paper](https://arxiv.org/pdf/2406.17826).
 ## 31. Acknowledgements
+### Methods and software
 
-## Team and guide
 The project acknowledges the European Space Agency (ESA), KP Labs, and Warsaw University of Technology in connection with the competition and ESA-ADB research context. The ESA-ADB dataset is described as CC BY 3.0 IGO per the competition paper; verify the dataset record and applicable terms before reuse. Competition files remain subject to Kaggle competition rules and must not be redistributed unless explicitly permitted.
+6. Challu, C., Olivares, K. G., Oreshkin, B. N., Garza, F., Mergenthaler-Canseco, M., and Dubrawski, A. “N-HiTS: Neural Hierarchical Interpolation for Time Series Forecasting.” *Proceedings of the AAAI Conference on Artificial Intelligence*, 37(6), 6989–6997, 2023. [DOI: 10.1609/aaai.v37i6.25854](https://doi.org/10.1609/aaai.v37i6.25854).
+7. Herzen et al. “Darts: User-friendly modern machine learning for time series.” *Journal of Machine Learning Research*, 23(124), 2022. [JMLR article](https://www.jmlr.org/papers/v23/21-1177.html). [Darts N-HiTS API documentation](https://unit8co.github.io/darts/generated_api/darts.models.forecasting.nhits.html).
+8. Wang, B., Yao, Y., Shan, S., Li, H., Viswanath, B., Zheng, H., and Zhao, B. Y. “Neural Cleanse: Identifying and Mitigating Backdoor Attacks in Neural Networks.” *2019 IEEE Symposium on Security and Privacy*, 707–723. [DOI: 10.1109/SP.2019.00031](https://doi.org/10.1109/SP.2019.00031).
+9. Nguyen, Q. D. et al. “TimeGuard: Channel-wise Pool Training for Backdoor Defense in Time Series Forecasting.” ICML 2026. [arXiv:2605.22365](https://arxiv.org/abs/2605.22365).
+10. PyTorch, [official documentation](https://pytorch.org/docs/stable/index.html).
 
-- [Member 1 - USN]
-- [Member 2 - USN]
-- [Member 3 - USN]
-- Guide: [Guide]
-- Department: [Department]
-- Institution: [Institution]
 ## 32. License and Citation
+### Competition notebooks
 
-## Licence
 ### License
+The following public notebooks are linked from the competition paper and are useful for reviewing published approaches:
 
-TODO: licence to be selected.
 **TODO:** the project licence has not been selected. The repository's `LICENSE` file is intentionally a placeholder. Do not assume that licenses for the code, dataset, competition checkpoints, or third-party resources are interchangeable.
+- [THH first baseline](https://www.kaggle.com/code/ambrosm/thh-first-baseline)
+- [THH gradient descent](https://www.kaggle.com/code/ambrosm/thh-gradient-descent)
+- [THH zeroing the weak channels](https://www.kaggle.com/code/ambrosm/thh-zeroing-the-weak-channels)
+- [Genetic gradient descent](https://www.kaggle.com/code/lalit03/genetic-grad-descent)
+- [Optimization baseline notebook](https://www.kaggle.com/code/ramezashendy/optimization-baseline-notebook)
+
+### Citation
+## Acknowledgements
+
+**TODO:** add a preferred project citation after the authors, institution, year, and project/publication status have been confirmed. Do not cite this README as a peer-reviewed result or imply experimental validation that has not occurred.
+TrojanScope is based on the ESA *Trojan Horse Hunt in Space* competition and the ESA Anomaly Detection Benchmark. The competition and dataset work acknowledge contributions from ESA, KP Labs, and Warsaw University of Technology.
 
 
-Another work titled "TrojanScope" exists: a withdrawn ICLR 2026 submission on OpenReview that was not peer-reviewed. The project name may change.
-This README is the all-in-one project overview. Directory-level README files, where present, are brief placement notes and do not replace this document. Proposal-specific placeholders are intentionally visible because the referenced 22-page proposal was not available when this version was prepared; replace them only after checking the source document.
