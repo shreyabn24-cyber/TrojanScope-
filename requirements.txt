@@ -1,0 +1,15 @@
+torch
+darts
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+fastapi
+uvicorn
+sqlalchemy
+alembic
+pydantic
+psutil
+mlflow
+optuna
