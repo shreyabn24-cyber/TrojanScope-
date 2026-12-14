@@ -1,0 +1,35 @@
+{
+  "name": "trojanscope-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "test": "vitest run",
+    "lint": "eslint src --max-warnings=0"
+  },
+  "dependencies": {
+    "@fontsource/inter": "latest",
+    "@fontsource/jetbrains-mono": "latest",
+    "@fontsource/space-grotesk": "latest",
+    "@tailwindcss/vite": "latest",
+    "framer-motion": "latest",
+    "lucide-react": "latest",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-router-dom": "latest",
+    "recharts": "latest",
+    "tailwindcss": "latest"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@testing-library/jest-dom": "latest",
+    "@testing-library/react": "latest",
+    "@vitejs/plugin-react": "latest",
+    "eslint": "^10.17.0",
+    "jsdom": "^26.1.0",
+    "vite": "latest",
+    "vitest": "latest"
+  }
+}

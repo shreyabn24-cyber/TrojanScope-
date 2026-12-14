@@ -1,0 +1,274 @@
+[
+  {
+    "title": "Trojan Horse Hunt in Space competition",
+    "url": "https://www.kaggle.com/competitions/trojan-horse-hunt-in-space",
+    "category": "Competition and data",
+    "status": "blocked",
+    "badge": "competition reference",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Competition leaderboard",
+    "url": "https://www.kaggle.com/competitions/trojan-horse-hunt-in-space/leaderboard",
+    "category": "Competition and data",
+    "status": "blocked",
+    "badge": "leaderboard",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "ESA Anomaly Dataset (Zenodo 12528696)",
+    "url": "https://zenodo.org/records/12528696",
+    "category": "Competition and data",
+    "status": "unchecked",
+    "badge": "dataset record",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "ETTm1 CSV · official Time-Series-Library mirror",
+    "url": "https://huggingface.co/datasets/thuml/Time-Series-Library/blob/main/ETT-small/ETTm1.csv",
+    "category": "Competition and data",
+    "status": "ok",
+    "badge": "CC BY 4.0 · official mirror",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "ESA-ADB repository",
+    "url": "https://github.com/kplabs-pl/ESA-ADB",
+    "category": "GitHub repositories",
+    "status": "ok",
+    "badge": "repository",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "arXiv:2506.01849",
+    "url": "https://arxiv.org/abs/2506.01849",
+    "category": "Research papers",
+    "status": "ok",
+    "badge": "preprint",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "arXiv:2603.20108",
+    "url": "https://arxiv.org/abs/2603.20108",
+    "category": "Research papers",
+    "status": "ok",
+    "badge": "preprint",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "TimeGuard (arXiv:2605.22365)",
+    "url": "https://arxiv.org/abs/2605.22365",
+    "category": "Research papers",
+    "status": "ok",
+    "badge": "preprint",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "BackTime (arXiv:2410.02195)",
+    "url": "https://arxiv.org/abs/2410.02195",
+    "category": "Research papers",
+    "status": "ok",
+    "badge": "preprint",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "BadTime (arXiv:2508.04189)",
+    "url": "https://arxiv.org/abs/2508.04189",
+    "category": "Research papers",
+    "status": "ok",
+    "badge": "preprint",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "arXiv:2601.04247",
+    "url": "https://arxiv.org/abs/2601.04247",
+    "category": "Research papers",
+    "status": "ok",
+    "badge": "preprint",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "arXiv:2406.17826",
+    "url": "https://arxiv.org/abs/2406.17826",
+    "category": "Research papers",
+    "status": "ok",
+    "badge": "preprint",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Neural Cleanse paper",
+    "url": "https://www.cs.uchicago.edu/~ravenben/publications/pdf/backdoor-sp19.pdf",
+    "category": "Research papers",
+    "status": "unchecked",
+    "badge": "peer-reviewed · IEEE S&P 2019",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Withdrawn TrojanScope submission",
+    "url": "https://openreview.net/pdf/533198ff536a0914f5f3ee1cd4d058ab3fa51afe.pdf",
+    "category": "Research papers",
+    "status": "blocked",
+    "badge": "withdrawn submission · not peer-reviewed",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "First baseline notebook",
+    "url": "https://www.kaggle.com/code/ambrosm/thh-first-baseline",
+    "category": "Kaggle notebooks",
+    "status": "blocked",
+    "badge": "notebook",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Gradient descent notebook",
+    "url": "https://www.kaggle.com/code/ambrosm/thh-gradient-descent",
+    "category": "Kaggle notebooks",
+    "status": "blocked",
+    "badge": "notebook",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Weak channels notebook",
+    "url": "https://www.kaggle.com/code/ambrosm/thh-zeroing-the-weak-channels",
+    "category": "Kaggle notebooks",
+    "status": "blocked",
+    "badge": "notebook",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Genetic gradient descent notebook",
+    "url": "https://www.kaggle.com/code/lalit03/genetic-grad-descent",
+    "category": "Kaggle notebooks",
+    "status": "blocked",
+    "badge": "notebook",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Optimization baseline notebook",
+    "url": "https://www.kaggle.com/code/ramezashendy/optimization-baseline-notebook",
+    "category": "Kaggle notebooks",
+    "status": "blocked",
+    "badge": "notebook",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Python documentation",
+    "url": "https://docs.python.org/3/",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "PyTorch documentation",
+    "url": "https://pytorch.org/docs/stable/index.html",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Darts N-HiTS API",
+    "url": "https://unit8co.github.io/darts/generated_api/darts.models.forecasting.nhits.html",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "FastAPI documentation",
+    "url": "https://fastapi.tiangolo.com/",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "SQLAlchemy documentation",
+    "url": "https://docs.sqlalchemy.org/",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "React documentation",
+    "url": "https://react.dev/",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Vite documentation",
+    "url": "https://vite.dev/guide/",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Tailwind CSS documentation",
+    "url": "https://tailwindcss.com/docs",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Docker documentation",
+    "url": "https://docs.docker.com/",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "GitHub Actions documentation",
+    "url": "https://docs.github.com/actions",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "MLflow documentation",
+    "url": "https://mlflow.org/docs/latest/",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "Optuna documentation",
+    "url": "https://optuna.readthedocs.io/",
+    "category": "Official documentation",
+    "status": "ok",
+    "badge": "docs",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "NASA Earthdata learning resources",
+    "url": "https://www.earthdata.nasa.gov/learn",
+    "category": "Learning",
+    "status": "ok",
+    "badge": "learning",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "ESA Academy",
+    "url": "https://www.esa.int/Education/ESA_Academy",
+    "category": "Learning",
+    "status": "ok",
+    "badge": "learning",
+    "checked_date": "2026-12-14"
+  },
+  {
+    "title": "NASA Earth Observatory",
+    "url": "https://earthobservatory.nasa.gov/",
+    "category": "Design references",
+    "status": "ok",
+    "badge": "visual reference",
+    "checked_date": "2026-12-14"
+  }
+]
