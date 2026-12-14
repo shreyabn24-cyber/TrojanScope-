@@ -1,3 +1,3 @@
 # Backend application
 
-This folder is reserved for future backend application components. Do not put credentials, datasets, model files, or frontend code here.
+The current FastAPI app is in `main.py`. It serves read-only Phase 1 metadata and health only; model loading and audit logic remain unimplemented.
